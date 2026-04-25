@@ -1,0 +1,216 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type UserView = 
+ record {
+   created_at: Timestamp;
+   email: text;
+   location_lat: float64;
+   location_lng: float64;
+   name: text;
+   principal_id: principal;
+   role: UserRole;
+ };
+type UserRole__1 = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserRole = 
+ variant {
+   customer;
+   restaurant_owner;
+ };
+type UpdateUserRequest = 
+ record {
+   email: text;
+   location_lat: float64;
+   location_lng: float64;
+   name: text;
+ };
+type UpdateRestaurantRequest = 
+ record {
+   cuisine_type: text;
+   delivery_time_mins: nat;
+   description: text;
+   id: RestaurantId;
+   image_url: text;
+   min_order: float64;
+   name: text;
+ };
+type UpdateMenuItemRequest = 
+ record {
+   category: text;
+   description: text;
+   id: MenuItemId;
+   image_url: text;
+   is_available: bool;
+   name: text;
+   price: float64;
+   restaurant_id: RestaurantId;
+ };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type Timestamp = int;
+type StripeSessionStatus = 
+ variant {
+   completed: record {
+                response: text;
+                userPrincipal: opt text;
+              };
+   failed: record {error: text;};
+ };
+type StripeConfiguration = 
+ record {
+   allowedCountries: vec text;
+   secretKey: text;
+ };
+type ShoppingItem = 
+ record {
+   currency: text;
+   priceInCents: nat;
+   productDescription: text;
+   productName: text;
+   quantity: nat;
+ };
+type RestaurantsPage = 
+ record {
+   items: vec RestaurantView;
+   offset: nat;
+   total: nat;
+ };
+type RestaurantView = 
+ record {
+   created_at: Timestamp;
+   cuisine_type: text;
+   delivery_time_mins: nat;
+   description: text;
+   id: RestaurantId;
+   image_url: text;
+   is_approved: bool;
+   min_order: float64;
+   name: text;
+   owner_id: principal;
+   rating: float64;
+ };
+type RestaurantId = text;
+type RegisterUserRequest = 
+ record {
+   email: text;
+   location_lat: float64;
+   location_lng: float64;
+   name: text;
+   role: UserRole;
+ };
+type OrderView = 
+ record {
+   created_at: Timestamp;
+   id: OrderId;
+   items: vec OrderItem;
+   restaurant_id: RestaurantId;
+   status: OrderStatus;
+   stripe_payment_id: text;
+   total: float64;
+   user_id: principal;
+ };
+type OrderStatus = 
+ variant {
+   cancelled;
+   delivered;
+   out_for_delivery;
+   pending;
+   preparing;
+   ready;
+ };
+type OrderItem = 
+ record {
+   item_id: MenuItemId;
+   name: text;
+   price: float64;
+   quantity: nat;
+ };
+type OrderId = text;
+type MenuItemView = 
+ record {
+   category: text;
+   description: text;
+   id: MenuItemId;
+   image_url: text;
+   is_available: bool;
+   name: text;
+   price: float64;
+   restaurant_id: RestaurantId;
+ };
+type MenuItemId = text;
+type CreateRestaurantRequest = 
+ record {
+   cuisine_type: text;
+   delivery_time_mins: nat;
+   description: text;
+   image_url: text;
+   min_order: float64;
+   name: text;
+ };
+type CreateOrderRequest = 
+ record {
+   items: vec OrderItem;
+   restaurant_id: RestaurantId;
+   total: float64;
+ };
+type AddMenuItemRequest = 
+ record {
+   category: text;
+   description: text;
+   image_url: text;
+   name: text;
+   price: float64;
+   restaurant_id: RestaurantId;
+ };
+service : {
+  _initializeAccessControl: () -> ();
+  addMenuItem: (req: AddMenuItemRequest) -> (MenuItemView);
+  approveRestaurant: (id: RestaurantId) -> ();
+  assignCallerUserRole: (user: principal, role: UserRole__1) -> ();
+  confirmStripePayment: (order_id: OrderId, stripe_payment_id: text) -> ();
+  createCheckoutSession: (items: vec ShoppingItem, successUrl: text,
+   cancelUrl: text) -> (text);
+  createOrder: (req: CreateOrderRequest) -> (OrderView);
+  createRestaurant: (req: CreateRestaurantRequest) -> (RestaurantView);
+  getCallerUser: () -> (opt UserView) query;
+  getCallerUserRole: () -> (UserRole__1) query;
+  getMenuItems: (restaurant_id: RestaurantId) -> (vec MenuItemView) query;
+  getOrders: () -> (vec OrderView) query;
+  getRestaurant: (id: RestaurantId) -> (opt RestaurantView) query;
+  getRestaurantOrders: (restaurant_id: RestaurantId) -> (vec OrderView) query;
+  getRestaurants: (cuisine_filter: opt text, offset: nat, limit: nat) ->
+   (RestaurantsPage) query;
+  getStripeSessionStatus: (sessionId: text) -> (StripeSessionStatus);
+  getUser: ("principal": principal) -> (opt UserView) query;
+  isCallerAdmin: () -> (bool) query;
+  isStripeConfigured: () -> (bool) query;
+  registerUser: (req: RegisterUserRequest) -> (UserView);
+  setStripeConfiguration: (config: StripeConfiguration) -> ();
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+  updateMenuItem: (req: UpdateMenuItemRequest) -> (MenuItemView);
+  updateOrderStatus: (order_id: OrderId, status: OrderStatus) -> (OrderView);
+  updateRestaurant: (req: UpdateRestaurantRequest) -> (RestaurantView);
+  updateUser: (req: UpdateUserRequest) -> (UserView);
+}

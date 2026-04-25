@@ -1,0 +1,106 @@
+// Version: 1.0.0
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type MenuItemId__18119667 = Text;
+type MenuItem__152604538 =
+  {
+    var category : Text;
+    var description : Text;
+    id : MenuItemId__18119667;
+    var image_url : Text;
+    var is_available : Bool;
+    var name : Text;
+    var price : Float;
+    restaurant_id : RestaurantId__389023155
+  };
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OrderId__197865225 = Text;
+type OrderItem__241319351 =
+  {
+    item_id : MenuItemId__18119667;
+    name : Text;
+    price : Float;
+    quantity : Nat
+  };
+type OrderStatus__272730104 =
+  {#cancelled; #delivered; #out_for_delivery; #pending; #preparing; #ready};
+type Order__141779993 =
+  {
+    created_at : Timestamp__301639476;
+    id : OrderId__197865225;
+    items : [OrderItem__241319351];
+    restaurant_id : RestaurantId__389023155;
+    var status : OrderStatus__272730104;
+    var stripe_payment_id : Text;
+    total : Float;
+    user_id : Principal
+  };
+type RestaurantId__389023155 = Text;
+type Restaurant__109554860 =
+  {
+    created_at : Timestamp__301639476;
+    var cuisine_type : Text;
+    var delivery_time_mins : Nat;
+    var description : Text;
+    id : RestaurantId__389023155;
+    var image_url : Text;
+    var is_approved : Bool;
+    var min_order : Float;
+    var name : Text;
+    owner_id : Principal;
+    var rating : Float
+  };
+type StripeConfiguration__87721349 =
+  {allowedCountries : [Text]; secretKey : Text};
+type Timestamp__301639476 = Int;
+type UserRole__1073662873 = {#admin; #guest; #user};
+type UserRole__41952412 = {#customer; #restaurant_owner};
+type User__98118558 =
+  {
+    created_at : Timestamp__301639476;
+    var email : Text;
+    var location_lat : Float;
+    var location_lng : Float;
+    var name : Text;
+    principal_id : Principal;
+    var role : UserRole__41952412
+  };
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable menuItems :
+    {
+      var root : Node__46230540<MenuItemId__18119667, MenuItem__152604538>;
+      var size : Nat__490723111
+    };
+  stable orders :
+    {
+      var root : Node__46230540<OrderId__197865225, Order__141779993>;
+      var size : Nat__490723111
+    };
+  stable restaurants :
+    {
+      var root :
+        Node__46230540<RestaurantId__389023155, Restaurant__109554860>;
+      var size : Nat__490723111
+    };
+  stable var stripeConfiguration : ?StripeConfiguration__87721349;
+  stable users :
+    {
+      var root : Node__46230540<Principal, User__98118558>;
+      var size : Nat__490723111
+    }
+};

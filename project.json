@@ -1,0 +1,23 @@
+{
+  "overview": "MealMesh Pro is a luxury food delivery web app featuring restaurant discovery, category filtering, full menu browsing with cart management, and Stripe checkout — all wrapped in a Deep Navy and Electric Blue design.",
+  "features": [
+    "Restaurant discovery dashboard with category filters and search",
+    "Restaurant menu pages with category tabs and add-to-cart",
+    "Shopping cart with Stripe checkout",
+    "Internet Identity authentication with geolocation capture",
+    "User profile and full order history",
+    "Restaurant owner admin panel for menu and order management",
+    "Pre-seeded sample restaurants across multiple cuisines",
+    "Responsive luxury design with Deep Navy and Electric Blue palette"
+  ],
+  "category": "food-delivery",
+  "tags": [
+    "food-delivery",
+    "restaurant",
+    "luxury",
+    "stripe",
+    "internet-identity",
+    "ecommerce"
+  ],
+  "last_updated": "2026-04-25T19:24:16.740Z"
+}
